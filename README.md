@@ -1,0 +1,1 @@
+A command-line tool that compares Steam game prices across regions to find the cheapest place to buy, accounting for currency conversion and typical card fees. Using to test for different applications for different regions.
