@@ -1,4 +1,3 @@
-
 """
 Steam Regional Price Comparator — prototype
 
@@ -205,16 +204,23 @@ def main():
     for r in results:
         if r["home_equivalent"] is None:
             continue
+        marker = " <-- baseline" if r["cc"] in ("us", "gb") else ""
         print(f"{r['region']:<20} {r['local_price']:>10.2f} {r['currency']:<5} "
-              f"{r['home_equivalent']:>10.2f} {r['home_equivalent_with_fee']:>14.2f}")
+              f"{r['home_equivalent']:>10.2f} {r['home_equivalent_with_fee']:>14.2f}{marker}")
 
     if len(results) > 1:
         best = results[0]
-        worst = results[-1]
-        if best["home_equivalent_with_fee"] and worst["home_equivalent_with_fee"]:
-            pct = (1 - best["home_equivalent_with_fee"] / worst["home_equivalent_with_fee"]) * 100
-            print(f"\nEven after card fees, {best['region']} is still ~{pct:.0f}% cheaper "
-                  f"than {worst['region']}.")
+        # Find US and UK specifically to use as fixed comparison baselines,
+        # rather than whichever region happened to be most expensive.
+        us_result = next((r for r in results if r["cc"] == "us"), None)
+        gb_result = next((r for r in results if r["cc"] == "gb"), None)
+
+        for baseline, label in [(us_result, "US"), (gb_result, "UK")]:
+            if baseline and best["home_equivalent_with_fee"] and baseline["home_equivalent_with_fee"]:
+                if baseline["cc"] == best["cc"]:
+                    continue  # best region IS this baseline, nothing to compare
+                pct = (1 - best["home_equivalent_with_fee"] / baseline["home_equivalent_with_fee"]) * 100
+                print(f"Even after card fees, {best['region']} is ~{pct:.0f}% cheaper than {label} pricing.")
 
 
 if __name__ == "__main__":
