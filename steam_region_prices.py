@@ -28,7 +28,7 @@ Examples:
 If your search matches multiple games, you'll be shown a numbered list
 to pick from.
 
-Typical fee ranges by region, if you're not sure what to use:
+Typical fee ranges by region, for reference:
     UK:     ~2.75-3% on standard debit/credit cards; 0% on Monzo/Starling/
             Revolut/Wise
     US:     0% on many travel credit cards (Chase Sapphire, Amex, Capital
@@ -65,7 +65,7 @@ REGIONS = {
 
 STEAM_APPDETAILS_URL = "https://store.steampowered.com/api/appdetails"
 STEAM_SEARCH_URL = "https://store.steampowered.com/api/storesearch/"
-FX_API_URL = "https://api.exchangerate-api.com/v4/latest/USD"  # free, no key needed
+FX_API_URL = "https://api.exchangerate-api.com/v4/latest/USD"  
 
 DEFAULT_HOME_CURRENCY = "GBP"
 DEFAULT_CARD_FEE_PERCENT = 3.0
@@ -275,8 +275,7 @@ def main():
 
     if len(results) > 1:
         best = results[0]
-        # Find US and UK specifically to use as fixed comparison baselines,
-        # rather than whichever region happened to be most expensive.
+        # Find US and UK specifically to use as fixed comparison baselines
         us_result = next((r for r in results if r["cc"] == "us"), None)
         gb_result = next((r for r in results if r["cc"] == "gb"), None)
 
