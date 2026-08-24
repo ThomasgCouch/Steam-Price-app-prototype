@@ -12,7 +12,7 @@ Then visit, e.g.:
     http://localhost:5000/api/prices?game=elden+ring&currency=GBP&fee=3
 """
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 
 # Reuse everything we already built — no logic is duplicated here.
 from steam_region_prices import (
@@ -94,6 +94,9 @@ def api_prices():
         "results": results,
     })
 
+@app.route("/")
+def index():
+    return render_template("index.html")
 
 if __name__ == "__main__":
     app.run(debug=True)

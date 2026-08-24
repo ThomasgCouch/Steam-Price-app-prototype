@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Steam Regional Price Comparator</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 40px auto; }
+    input, select, button { padding: 8px; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; }
+    .baseline { font-weight: bold; background: #f5f5f5; }
+    #status { margin-top: 10px; color: #666; }
+  </style>
+</head>
+<body>
+  <h1>Steam Regional Price Comparator</h1>
+
+  <input id="gameInput" type="text" placeholder="Game name, e.g. Elden Ring" size="30">
+  <select id="currencyInput">
+    <option value="GBP">GBP</option>
+    <option value="USD">USD</option>
+    <option value="EUR">EUR</option>
+  </select>
+  <input id="feeInput" type="number" value="3" step="0.5" size="3" title="Card fee %">
+  <button onclick="searchGame()">Search</button>
+
+  <div id="status"></div>
+  <table id="resultsTable" style="display:none;">
+    <thead>
+      <tr>
+        <th>Region</th>
+        <th>Local Price</th>
+        <th>Converted</th>
+        <th>With Card Fee</th>
+      </tr>
+    </thead>
+    <tbody id="resultsBody"></tbody>
+  </table>
+
+  <script>
+    async function searchGame() {
+      const game = document.getElementById('gameInput').value.trim();
+      const currency = document.getElementById('currencyInput').value;
+      const fee = document.getElementById('feeInput').value;
+      const status = document.getElementById('status');
+      const table = document.getElementById('resultsTable');
+      const tbody = document.getElementById('resultsBody');
+
+      if (!game) {
+        status.textContent = 'Type a game name first.';
+        return;
+      }
+
+      status.textContent = 'Searching...';
+      table.style.display = 'none';
+      tbody.innerHTML = '';
+
+      try {
+        const url = `/api/prices?game=${encodeURIComponent(game)}&currency=${currency}&fee=${fee}`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) {
+          status.textContent = data.error || 'Something went wrong.';
+          return;
+        }
+
+        status.textContent = `Showing prices for: ${data.game}`;
+
+        data.results.forEach(r => {
+          const row = document.createElement('tr');
+          if (r.is_baseline) row.className = 'baseline';
+          row.innerHTML = `
+            <td>${r.region}${r.is_baseline ? ' (baseline)' : ''}</td>
+            <td>${r.local_price} ${r.local_currency}</td>
+            <td>${r.converted_price} ${data.home_currency}</td>
+            <td>${r.converted_price_with_fee} ${data.home_currency}</td>
+          `;
+          tbody.appendChild(row);
+        });
+
+        table.style.display = 'table';
+      } catch (err) {
+        status.textContent = 'Request failed: ' + err;
+      }
+    }
+  </script>
+</body>
+</html>
